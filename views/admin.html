@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Panel Kontrol Kuis</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Dedicated style sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        select {
+            font-family: var(--font-main);
+            padding: 12px 18px;
+            border-radius: var(--radius-medium);
+            border: 1.5px solid var(--color-outline);
+            background: #111315;
+            color: var(--color-on-background);
+            outline: none;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: border-color var(--transition-fast);
+        }
+
+        select:focus {
+            border-color: var(--color-primary);
+        }
+
+        .action-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        @media (max-width: 540px) {
+            .action-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="top-bar">
+            <div>
+                <span class="badge badge-error" style="margin-bottom: 4px;">Admin Portal</span>
+                <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--color-on-background);">Panel Kontrol Kuis</h1>
+            </div>
+            <a href="/" class="btn btn-secondary" style="text-decoration: none; font-size: 0.85rem; padding: 10px 18px;">Halaman Siswa</a>
+        </div>
+
+        <!-- Section: Active package controller -->
+        <div class="card">
+            <span class="badge badge-primary">Konfigurasi Sistem</span>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Atur Paket Kuis Aktif</h2>
+            <p class="text-desc" style="color: var(--color-on-surface-variant); font-size: 0.88rem;">Pilih salah satu file kuis JSON yang tersedia di folder <code>soal/</code> untuk dijadikan paket ujian aktif siswa.</p>
+
+            <div class="action-bar" style="margin-top: 6px;">
+                <select id="select-paket">
+                    <!-- Populated dynamically -->
+                </select>
+                <button class="btn btn-primary" onclick="gantiPaket()" style="font-weight: 800;">
+                    Aktifkan Paket
+                </button>
+            </div>
+        </div>
+
+        <!-- Section: Global Leaderboard & live updates -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <span class="badge badge-success">Sesi Live</span>
+                    <h2 style="font-size: 1.25rem; font-weight: 700; margin-top: 4px;">Papan Peringkat Global Siswa</h2>
+                </div>
+                <span style="color: var(--color-success); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                    <span style="width: 8px; height: 8px; background: var(--color-success); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite;"></span>
+                    Auto Refresh (5s)
+                </span>
+            </div>
+
+            <p class="text-desc" style="font-size: 0.88rem; color: var(--color-on-surface-variant); margin-top: -6px;">
+                Daftar semua siswa terdaftar beserta akumulasi kuis yang diikuti, total skor, dan rata-rata nilai IPK.
+            </p>
+
+            <div style="overflow-x: auto; margin-top: 8px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Username</th>
+                            <th>Nama Siswa</th>
+                            <th style="text-align: center;">Kuis Diikuti</th>
+                            <th style="text-align: right;">Total Poin</th>
+                            <th style="text-align: right;">Rata-rata Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb-rekap">
+                        <!-- Populated dynamically -->
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--color-on-surface-variant); padding: 20px;">Memuat rekap...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        async function fetchRekap() {
+            try {
+                const res = await fetch('/api/admin/rekap');
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    // Populate drop-down list of packages if empty
+                    const select = document.getElementById('select-paket');
+                    if (select.children.length === 0) {
+                        data.daftar_paket.forEach(p => {
+                            let opt = document.createElement('option');
+                            opt.value = p;
+                            opt.innerText = p;
+                            if (p === data.active_paket) {
+                                opt.selected = true;
+                            }
+                            select.appendChild(opt);
+                        });
+                    }
+
+                    // Populate rekap global table
+                    const tbody = document.getElementById('tb-rekap');
+                    tbody.innerHTML = '';
+
+                    if (data.rekap && data.rekap.length > 0) {
+                        data.rekap.forEach((r) => {
+                            const rank = r.peringkat_global || '-';
+                            const count = r.total_kuis_diikuti || 0;
+                            const totalScore = parseFloat(r.total_skor_akumulasi || 0).toFixed(1);
+                            const avgVal = parseFloat(r.rata_rata || 0).toFixed(1);
+
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td><b style="color: ${rank <= 3 ? 'var(--color-primary)' : 'var(--color-on-surface-variant)'}; font-size: 0.95rem;">#${rank}</b></td>
+                                    <td><code>${r.username}</code></td>
+                                    <td><b style="color: var(--color-on-background);">${r.nama}</b></td>
+                                    <td style="text-align: center; font-weight: 600;">${count}</td>
+                                    <td style="text-align: right; font-weight: 700; color: var(--color-secondary);">${totalScore} pts</td>
+                                    <td style="text-align: right; font-weight: 800; color: var(--color-primary);">${avgVal}</td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--color-on-surface-variant);">Belum ada data rekap siswa.</td></tr>`;
+                    }
+                }
+            } catch(e) {
+                console.error("Gagal mengambil data rekap", e);
+            }
+        }
+
+        async function gantiPaket() {
+            const selectVal = document.getElementById('select-paket').value;
+            if (!selectVal) {
+                alert("Silakan pilih paket soal terlebih dahulu!");
+                return;
+            }
+
+            if (!confirm(`Apakah Anda yakin ingin mengaktifkan paket "${selectVal}"?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/set-paket', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({paket_nama: selectVal})
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert(data.message);
+                    fetchRekap();
+                } else {
+                    alert(data.message || "Gagal mengubah paket aktif.");
+                }
+            } catch(e) {
+                alert("Koneksi ke server gagal!");
+            }
+        }
+
+        // Pulse animation styling
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes pulse {
+                0% { opacity: 0.4; }
+                50% { opacity: 1; }
+                100% { opacity: 0.4; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Fetch rekap on startup and set interval
+        fetchRekap();
+        setInterval(fetchRekap, 5000);
+    </script>
+</body>
+</html>

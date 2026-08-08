@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kuis Pintar - Portal Belajar Interaktif</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for LaTeX Math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Dedicated style sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        /* Extra visual enhancements on top of the stylesheet */
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .header-dashboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-surface-variant);
+            padding-bottom: 16px;
+            margin-bottom: 8px;
+        }
+
+        .text-huge {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            line-height: 1;
+        }
+
+        .text-medium {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--color-on-background);
+        }
+
+        .text-desc {
+            font-size: 0.88rem;
+            color: var(--color-on-surface-variant);
+        }
+
+        .card-accent {
+            background: linear-gradient(135deg, var(--color-primary-container) 0%, #11283f 100%);
+            border: 1px solid var(--color-primary);
+        }
+
+        .review-row {
+            padding: 16px;
+            background: #1a1c1e;
+            border: 1.5px solid var(--color-surface-variant);
+            border-radius: var(--radius-medium);
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-option {
+            padding: 8px 12px;
+            border-radius: var(--radius-small);
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .review-correct {
+            background: rgba(129, 199, 132, 0.15);
+            border: 1px solid var(--color-success);
+            color: var(--color-success);
+        }
+
+        .review-wrong {
+            background: rgba(255, 180, 171, 0.15);
+            border: 1px solid var(--color-error);
+            color: var(--color-error);
+        }
+
+        .review-neutral {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--color-surface-variant);
+            color: var(--color-on-background);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ================= LOGIN SCREEN ================= -->
+        <div id="view-login" style="display: none;">
+            <div class="header-area">
+                <h1>Kuis Pintar</h1>
+                <p>Silakan masuk menggunakan username Anda</p>
+            </div>
+
+            <div class="card" style="max-width: 460px; margin: 40px auto 0 auto;">
+                <span class="badge badge-primary">Sesi Peserta</span>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Masuk Akun</h2>
+                <p class="text-desc">Masukkan username yang terdaftar di sistem database.csv untuk memantau progres kuis Anda.</p>
+
+                <div>
+                    <label for="username-input" style="font-size: 0.85rem; font-weight: 600; color: var(--color-on-surface-variant);">Username</label>
+                    <input type="text" id="username-input" placeholder="Contoh: user1" autocomplete="off" style="margin-top: 6px;">
+                    <p id="login-err" style="color: var(--color-error); font-size: 0.85rem; margin-top: 8px; font-weight: 500;"></p>
+                </div>
+
+                <button class="btn btn-primary" onclick="login()" style="width: 100%; margin-top: 8px;">
+                    Mulai Sesi Belajar
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= HOMEPAGE DASHBOARD ================= -->
+        <div id="view-dashboard" style="display: none;">
+            <div class="top-bar">
+                <div>
+                    <span class="badge badge-primary" style="margin-bottom: 4px;">Dashboard Siswa</span>
+                    <h1 id="dash-welcome-name" style="font-size: 1.75rem; font-weight: 800;">Halo, Siswa!</h1>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()" style="padding: 10px 18px; font-size: 0.85rem;">Logout</button>
+            </div>
+
+            <!-- Main Dashboard Grid Layout -->
+            <div class="grid-dashboard" style="margin-top: 10px;">
+
+                <!-- Left Column: Ringkasan Soal Terakhir & Quick Access -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+
+                    <!-- Ringkasan Soal Terakhir -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                <span class="badge badge-secondary" style="margin-bottom: 6px;">Aktivitas Terakhir</span>
+                                <h3 class="text-medium">Ringkasan Soal Terakhir</h3>
+                            </div>
+                            <span id="last-quiz-badge" class="badge">BELUM ADA</span>
+                        </div>
+
+                        <div id="last-quiz-content" style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+                            <!-- Populated dynamically -->
+                            <p class="text-desc" style="text-align: center; padding: 20px 0;">Belum ada aktivitas kuis sebelumnya.</p>
+                        </div>
+                    </div>
+
+                    <!-- Akses Cepat Paket Soal Aktif -->
+                    <div class="card card-accent">
+                        <div>
+                            <span class="badge badge-primary" style="margin-bottom: 6px; background: rgba(255,255,255,0.15); color:#fff;">Paket Aktif</span>
+                            <h3 class="text-medium" id="active-paket-title" style="color: #fff;">Tidak Ada Paket Aktif</h3>
+                            <p class="text-desc" id="active-paket-desc" style="color: rgba(255,255,255,0.7); margin-top: 4px; font-size: 0.85rem;">Admin belum mengaktifkan paket soal.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btn-start-quiz" onclick="startQuiz()" style="width: 100%; font-weight: 800; background: #fff; color: var(--color-on-primary);">
+                            Mulai Kerjakan Sekarang
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Akumulasi Nilai, Leaderboard & Stats -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+
+                    <!-- Akumulasi Nilai Global -->
+                    <div class="card" style="background: #111315;">
+                        <span class="badge badge-secondary" style="margin-bottom: 4px;">Akumulasi Nilai</span>
+                        <h3 class="text-medium">Performa Global</h3>
+
+                        <div style="display: flex; align-items: center; justify-content: space-around; margin: 10px 0;">
+                            <div style="text-align: center;">
+                                <p class="text-desc" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Rata-Rata IPK</p>
+                                <span class="text-huge" id="stat-avg-score">0.0</span>
+                            </div>
+                            <div style="text-align: center;">
+                                <p class="text-desc" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Peringkat</p>
+                                <span class="text-huge" id="stat-global-rank" style="color: var(--color-tertiary);">#0</span>
+                            </div>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--color-surface-variant); margin: 6px 0;">
+
+                        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+                            <span class="text-desc">Total Kuis Diikuti</span>
+                            <span id="stat-total-quizzes" style="font-weight: 700; color: var(--color-primary);">0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+                            <span class="text-desc">Total Skor Terkumpul</span>
+                            <span id="stat-total-score" style="font-weight: 700; color: var(--color-secondary);">0.0 pts</span>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Leaderboard -->
+                    <div class="card">
+                        <span class="badge badge-secondary" style="margin-bottom: 4px;">Kompetisi</span>
+                        <h3 class="text-medium">Top 3 Leaderboard</h3>
+
+                        <div id="top-leaderboard-list" style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= QUIZ FEED SCREEN ================= -->
+        <div id="view-quiz" style="display: none;">
+            <div class="top-bar">
+                <div>
+                    <span id="quiz-pkg-badge" class="badge badge-primary" style="margin-bottom: 4px;">Paket Kuis</span>
+                    <h1 id="quiz-pkg-title" style="font-size: 1.75rem; font-weight: 800;">Sesi Ujian</h1>
+                </div>
+                <button class="btn btn-secondary" onclick="showDashboard()" style="padding: 10px 18px; font-size: 0.85rem;">Kembali</button>
+            </div>
+
+            <p class="text-desc" id="quiz-pkg-desc" style="margin-top: 8px; font-size: 0.95rem; border-left: 3px solid var(--color-primary); padding-left: 12px;"></p>
+
+            <!-- Quiz Questions Feed -->
+            <div id="quiz-questions-feed" style="margin-top: 24px; display: flex; flex-direction: column; gap: 24px;">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="card" style="margin-top: 32px; background: #111315; border-color: var(--color-primary); text-align: center;">
+                <h3 class="text-medium">Selesai Menjawab Semua Soal?</h3>
+                <p class="text-desc">Sistem akan langsung menghitung skor akhir Anda secara instan dan memproses kelulusan KKM (75).</p>
+                <button class="btn btn-primary" onclick="submitQuiz()" style="width: 100%; max-width: 320px; margin: 12px auto 0 auto;">
+                    Selesaikan & Kirim Soal
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= RAPORT DETAIL SCREEN ================= -->
+        <div id="view-raport" style="display: none;">
+            <div class="top-bar">
+                <div>
+                    <span class="badge badge-secondary" style="margin-bottom: 4px;">Lembar Hasil Akhir</span>
+                    <h1 style="font-size: 1.75rem; font-weight: 800;">Raport Hasil Kuis</h1>
+                </div>
+                <button class="btn btn-primary" onclick="showDashboard()">Ke Dashboard</button>
+            </div>
+
+            <!-- Raport Summary Header Card -->
+            <div class="card" style="margin-top: 14px; background: #111315; border-color: var(--color-outline);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h2 id="raport-title" style="font-size: 1.4rem; font-weight: 800; color: var(--color-primary);">Kuis Fisika Dasar</h2>
+                        <p class="text-desc" id="raport-completed-at" style="font-size: 0.85rem;">Diselesaikan pada: -</p>
+                    </div>
+                    <span id="raport-status-badge" class="badge">STATUS</span>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--color-surface-variant); margin: 6px 0;">
+
+                <div class="stats-grid">
+                    <div class="card" style="background: rgba(255,255,255,0.02); padding: 16px; align-items: center; text-align: center;">
+                        <span class="text-desc" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Nilai Akhir</span>
+                        <span class="text-huge" id="raport-grade" style="font-size: 3rem;">0</span>
+                    </div>
+
+                    <div class="card" style="background: rgba(255,255,255,0.02); padding: 16px; align-items: center; text-align: center;">
+                        <span class="text-desc" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Performa Soal</span>
+                        <div style="margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <span style="font-weight: 800; font-size: 1.1rem; color: var(--color-on-background);">
+                                <span id="raport-correct-count" style="color: var(--color-success);">0</span> / <span id="raport-total-count">0</span> Benar
+                            </span>
+                            <span class="text-desc" id="raport-score-points" style="font-size: 0.85rem;">Poin: 0.0 / 0.0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Question-by-Question Audit Review -->
+            <div style="margin-top: 24px;">
+                <h3 class="text-medium" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <span>Audit & Analisis Jawaban</span>
+                    <span class="badge badge-secondary" style="font-size: 0.7rem; font-weight: 800;">Snapshot</span>
+                </h3>
+
+                <div id="raport-audit-review" style="display: flex; flex-direction: column; gap: 18px;">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="showDashboard()" style="width: 100%; max-width: 280px;">
+                    Kembali Ke Dashboard Utama
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Javascript Sockets & Logic -->
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('quiz_user'));
+        let selectedAnswers = {}; // Map containing { "soal-id": ["A", "B"] }
+
+        // Markdown and LaTeX render utility helper
+        function renderMarkdownAndMath(elementIdOrElement) {
+            const el = typeof elementIdOrElement === 'string' ? document.getElementById(elementIdOrElement) : elementIdOrElement;
+            if (!el) return;
+
+            // First run Markdown parser
+            let rawHtml = el.innerHTML;
+            // Decode potential HTML entities from server strings
+            let cleanMarkdown = marked.parse(rawHtml);
+            el.innerHTML = cleanMarkdown;
+
+            // Run KaTeX auto-renderer for math expressions ($...$ and $$...$$)
+            renderMathInElement(el, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Auth Navigation
+        function checkAuth() {
+            if (currentUser) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('view-login').style.display = 'block';
+            document.getElementById('view-dashboard').style.display = 'none';
+            document.getElementById('view-quiz').style.display = 'none';
+            document.getElementById('view-raport').style.display = 'none';
+            document.getElementById('login-err').innerText = '';
+            document.getElementById('username-input').value = '';
+        }
+
+        async function login() {
+            const usernameInput = document.getElementById('username-input').value.trim();
+            if (!usernameInput) {
+                document.getElementById('login-err').innerText = 'Username tidak boleh kosong!';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: usernameInput})
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('quiz_user', JSON.stringify(data.user));
+                    currentUser = data.user;
+                    showDashboard();
+                } else {
+                    document.getElementById('login-err').innerText = data.message;
+                }
+            } catch(e) {
+                document.getElementById('login-err').innerText = 'Koneksi ke server gagal!';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('quiz_user');
+            currentUser = null;
+            selectedAnswers = {};
+            showLogin();
+        }
+
+        // Dashboard Sourcing
+        async function showDashboard() {
+            if (!currentUser) return showLogin();
+
+            document.getElementById('view-login').style.display = 'none';
+            document.getElementById('view-dashboard').style.display = 'block';
+            document.getElementById('view-quiz').style.display = 'none';
+            document.getElementById('view-raport').style.display = 'none';
+
+            document.getElementById('dash-welcome-name').innerText = `Halo, ${currentUser.nama}!`;
+
+            try {
+                const res = await fetch(`/api/user/dashboard-stats?username=${currentUser.username}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    // Render Accumulative Stats
+                    document.getElementById('stat-avg-score').innerText = parseFloat(data.global_stats.rata_rata || 0).toFixed(1);
+                    document.getElementById('stat-global-rank').innerText = `#${data.global_stats.peringkat_global || '-'}`;
+                    document.getElementById('stat-total-quizzes').innerText = data.global_stats.total_kuis_diikuti || 0;
+                    document.getElementById('stat-total-score').innerText = parseFloat(data.global_stats.total_skor_akumulasi || 0).toFixed(1) + ' pts';
+
+                    // Render Active Quiz Quick Access Card
+                    if (data.active_paket) {
+                        document.getElementById('active-paket-title').innerText = data.active_paket.title;
+                        document.getElementById('active-paket-desc').innerText = data.active_paket.description;
+                        document.getElementById('btn-start-quiz').style.display = 'inline-flex';
+                    } else {
+                        document.getElementById('active-paket-title').innerText = "Tidak Ada Paket Aktif";
+                        document.getElementById('active-paket-desc').innerText = "Admin belum mengaktifkan paket soal.";
+                        document.getElementById('btn-start-quiz').style.display = 'none';
+                    }
+
+                    // Render Ringkasan Soal Terakhir (Last Session)
+                    const lastContent = document.getElementById('last-quiz-content');
+                    const lastBadge = document.getElementById('last-quiz-badge');
+
+                    if (data.last_session) {
+                        const ls = data.last_session;
+                        const isLulus = ls.status_kelulusan === 'LULUS';
+
+                        lastBadge.className = `badge ${isLulus ? 'badge-success' : 'badge-error'}`;
+                        lastBadge.innerText = ls.status_kelulusan;
+
+                        // Parse date nicely
+                        let dateStr = "Selesai";
+                        try {
+                            const d = new Date(ls.completed_at);
+                            dateStr = d.toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit'});
+                        } catch(err){}
+
+                        lastContent.innerHTML = `
+                            <div style="font-weight: 700; font-size: 1.05rem; color: var(--color-on-background);">${ls.judul_kuis}</div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--color-on-surface-variant); margin-top:2px;">
+                                <span>Nilai Akhir: <b style="color:var(--color-primary); font-size:1rem;">${parseFloat(ls.nilai_akhir).toFixed(1)}</b></span>
+                                <span>Jawaban Benar: <b>${ls.total_benar} / ${ls.total_soal}</b></span>
+                            </div>
+                            <div style="font-size:0.75rem; color:var(--color-outline); margin-top:4px;">Dikerjakan: ${dateStr}</div>
+                            <button class="btn btn-secondary" onclick="viewRaport(${ls.sesi_id})" style="margin-top: 10px; width: 100%; font-size:0.85rem; padding: 10px;">
+                                Tinjau Hasil Lengkap
+                            </button>
+                        `;
+                    } else {
+                        lastBadge.className = "badge badge-secondary";
+                        lastBadge.innerText = "KOSONG";
+                        lastContent.innerHTML = `
+                            <p class="text-desc" style="text-align: center; padding: 15px 0;">Belum ada riwayat pengerjaan kuis.</p>
+                        `;
+                    }
+
+                    // Render Leaderboard Top 3
+                    const leaderboardContainer = document.getElementById('top-leaderboard-list');
+                    leaderboardContainer.innerHTML = '';
+                    if (data.leaderboard && data.leaderboard.length > 0) {
+                        data.leaderboard.forEach((user, idx) => {
+                            const rankClass = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : 'rank-3');
+                            leaderboardContainer.innerHTML += `
+                                <div class="leaderboard-item">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div class="leaderboard-rank ${rankClass}">${idx + 1}</div>
+                                        <div>
+                                            <div style="font-weight: 700; font-size: 0.92rem; color: var(--color-on-background);">${user.nama}</div>
+                                            <div style="font-size: 0.78rem; color: var(--color-on-surface-variant);">${user.total_kuis_diikuti} kuis selesai</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 800; font-size: 1.05rem; color: var(--color-primary);">${parseFloat(user.rata_rata).toFixed(1)}</div>
+                                        <div style="font-size: 0.7rem; color: var(--color-outline); text-transform: uppercase; font-weight:700;">Rata-rata</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        leaderboardContainer.innerHTML = `<p class="text-desc" style="text-align: center; padding: 10px 0;">Belum ada data peringkat.</p>`;
+                    }
+                }
+            } catch(e) {
+                console.error("Gagal memuat statistik dashboard", e);
+            }
+        }
+
+        // Quiz Feed pengerjaan
+        async function startQuiz() {
+            selectedAnswers = {}; // Reset selections
+
+            try {
+                const res = await fetch('/api/soal-aktif');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('view-login').style.display = 'none';
+                    document.getElementById('view-dashboard').style.display = 'none';
+                    document.getElementById('view-quiz').style.display = 'block';
+                    document.getElementById('view-raport').style.display = 'none';
+
+                    document.getElementById('quiz-pkg-badge').innerText = data.paket;
+                    document.getElementById('quiz-pkg-title').innerText = data.title;
+                    document.getElementById('quiz-pkg-desc').innerText = data.description || "Silakan baca soal di bawah ini dengan teliti dan pilih jawaban terbaik.";
+
+                    const feed = document.getElementById('quiz-questions-feed');
+                    feed.innerHTML = '';
+
+                    if (!data.data || data.data.length === 0) {
+                        feed.innerHTML = `<div class="card" style="text-align:center;"><p class="text-desc">Tidak ada soal dalam paket kuis ini.</p></div>`;
+                        return;
+                    }
+
+                    data.data.forEach((soal, idx) => {
+                        // Generate HTML for question options
+                        let optionsHtml = '';
+                        const qType = soal.type; // 'single' or 'multiple'
+
+                        for (let key in soal.options) {
+                            optionsHtml += `
+                                <div class="option-tile" id="opt-tile-${soal.id}-${key}" onclick="toggleOption('${soal.id}', '${key}', '${qType}')">
+                                    <div class="option-badge">${key}</div>
+                                    <div class="option-text">${soal.options[key]}</div>
+                                </div>
+                            `;
+                        }
+
+                        let imageHtml = '';
+                        if (soal.image) {
+                            imageHtml = `<img src="${soal.image}" class="question-image" alt="Supporting Visual">`;
+                        }
+
+                        feed.innerHTML += `
+                            <div class="card" id="q-card-${soal.id}">
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+                                    <span class="badge badge-secondary" style="background: rgba(255,255,255,0.06); color: var(--color-on-surface-variant);">
+                                        Soal ${idx + 1} • ${qType === 'single' ? 'Jawaban Tunggal' : 'Pilihan Ganda Kompleks'}
+                                    </span>
+                                    <span class="badge badge-primary" style="font-weight: 700;">
+                                        ${soal.points} Poin
+                                    </span>
+                                </div>
+
+                                <div class="markdown-body text-medium" id="q-text-${soal.id}" style="margin-top: 8px;">${soal.question}</div>
+
+                                ${imageHtml}
+
+                                <div class="options-list" style="margin-top: 14px;">
+                                    ${optionsHtml}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    // Trigger rendering for KaTeX math and Markdown
+                    data.data.forEach((soal) => {
+                        renderMarkdownAndMath(`q-text-${soal.id}`);
+                        // Also render math inside the options
+                        for (let key in soal.options) {
+                            const optTextEl = document.querySelector(`#opt-tile-${soal.id}-${key} .option-text`);
+                            if (optTextEl) {
+                                renderMarkdownAndMath(optTextEl);
+                            }
+                        }
+                    });
+
+                } else {
+                    alert(data.message);
+                }
+            } catch(e) {
+                alert("Gagal memuat kuis dari server!");
+            }
+        }
+
+        // Toggling selections
+        function toggleOption(soalId, optionKey, type) {
+            if (!selectedAnswers[soalId]) {
+                selectedAnswers[soalId] = [];
+            }
+
+            if (type === 'single') {
+                // Remove selected class from other options
+                const siblings = document.querySelectorAll(`[id^="opt-tile-${soalId}-"]`);
+                siblings.forEach(el => el.classList.remove('selected'));
+
+                selectedAnswers[soalId] = [optionKey];
+                document.getElementById(`opt-tile-${soalId}-${optionKey}`).classList.add('selected');
+            } else {
+                // Multiple choice: toggle choice
+                const index = selectedAnswers[soalId].indexOf(optionKey);
+                const tile = document.getElementById(`opt-tile-${soalId}-${optionKey}`);
+                if (index > -1) {
+                    selectedAnswers[soalId].splice(index, 1);
+                    tile.classList.remove('selected');
+                } else {
+                    selectedAnswers[soalId].push(optionKey);
+                    tile.classList.add('selected');
+                }
+            }
+        }
+
+        // Submit Quiz
+        async function submitQuiz() {
+            const unasweredCount = Object.keys(selectedAnswers).filter(k => selectedAnswers[k].length === 0).length;
+            if (unasweredCount > 0) {
+                if (!confirm(`Ada ${unasweredCount} soal yang belum Anda pilih. Tetap kirimkan kuis?`)) {
+                    return;
+                }
+            }
+
+            let payloadJawaban = [];
+            for (let sId in selectedAnswers) {
+                payloadJawaban.push({
+                    soal_id: sId,
+                    pilihan: selectedAnswers[sId]
+                });
+            }
+
+            try {
+                const res = await fetch('/api/submit-all', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: currentUser.username,
+                        jawaban: payloadJawaban
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    // Load the newly generated raport
+                    viewRaport(data.sesi_id);
+                } else {
+                    alert(data.message || "Gagal mengirim kuis.");
+                }
+            } catch(e) {
+                alert("Kesalahan pengiriman kuis!");
+            }
+        }
+
+        // Raport Review Viewer
+        async function viewRaport(sesiId) {
+            try {
+                const res = await fetch(`/api/user/raport-detail/${sesiId}`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('view-login').style.display = 'none';
+                    document.getElementById('view-dashboard').style.display = 'none';
+                    document.getElementById('view-quiz').style.display = 'none';
+                    document.getElementById('view-raport').style.display = 'block';
+
+                    const session = data.session;
+                    const isLulus = session.status_kelulusan === 'LULUS';
+
+                    // Update summary panel
+                    document.getElementById('raport-title').innerText = session.judul_kuis;
+
+                    // Render completed date
+                    try {
+                        const d = new Date(session.completed_at);
+                        document.getElementById('raport-completed-at').innerText = "Diselesaikan pada: " + d.toLocaleString('id-ID', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute:'2-digit'});
+                    } catch(e){
+                        document.getElementById('raport-completed-at').innerText = "Diselesaikan pada: " + session.completed_at;
+                    }
+
+                    const badge = document.getElementById('raport-status-badge');
+                    badge.className = `badge ${isLulus ? 'badge-success' : 'badge-error'}`;
+                    badge.innerText = session.status_kelulusan;
+
+                    document.getElementById('raport-grade').innerText = parseFloat(session.nilai_akhir).toFixed(1);
+                    document.getElementById('raport-correct-count').innerText = session.total_benar;
+                    document.getElementById('raport-total-count').innerText = session.total_soal;
+                    document.getElementById('raport-score-points').innerText = `Skor: ${parseFloat(session.total_skor).toFixed(1)} / ${parseFloat(session.skor_maksimal).toFixed(1)} Poin`;
+
+                    // Render Audit list
+                    const auditContainer = document.getElementById('raport-audit-review');
+                    auditContainer.innerHTML = '';
+
+                    data.details.forEach((det, idx) => {
+                        const isCorrect = det.is_correct === 1;
+
+                        // User answers and Key answers represented beautifully as badges
+                        const userAnsStr = det.jawaban_user.length > 0 ? det.jawaban_user.join(', ') : 'Kosong';
+                        const kunciStr = det.kunci_jawaban.join(', ');
+
+                        // Render options details with color guides
+                        let optionsHtml = '';
+                        for (let key in det.options) {
+                            let tileClass = 'review-neutral';
+                            let statusIcon = '';
+
+                            // Highlight:
+                            // Green if correct key
+                            // Red if user incorrectly chose it
+                            const inUser = det.jawaban_user.includes(key);
+                            const inKunci = det.kunci_jawaban.includes(key);
+
+                            if (inKunci) {
+                                tileClass = 'review-correct';
+                                statusIcon = '✓ ';
+                            } else if (inUser && !inKunci) {
+                                tileClass = 'review-wrong';
+                                statusIcon = '✗ ';
+                            }
+
+                            optionsHtml += `
+                                <div class="review-option ${tileClass}">
+                                    <strong style="text-transform: uppercase;">${key}:</strong>
+                                    <div class="opt-content">${statusIcon}${det.options[key]}</div>
+                                </div>
+                            `;
+                        }
+
+                        auditContainer.innerHTML += `
+                            <div class="review-row" style="border-color: ${isCorrect ? 'var(--color-success)' : 'var(--color-error)'};">
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                                    <span class="badge ${isCorrect ? 'badge-success' : 'badge-error'}">
+                                        Soal ${idx + 1} • ${isCorrect ? 'Benar' : 'Salah'}
+                                    </span>
+                                    <span style="font-weight: 700; font-size: 0.85rem; color: ${isCorrect ? 'var(--color-success)' : 'var(--color-error)'};">
+                                        ${isCorrect ? '+' + det.poin_diraih : '0'} Poin
+                                    </span>
+                                </div>
+
+                                <div class="markdown-body" id="review-text-${det.soal_id}" style="font-weight:600; font-size:0.95rem; margin-top:4px;">${det.question}</div>
+
+                                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                                    ${optionsHtml}
+                                </div>
+
+                                <hr style="border:0; border-top: 1px solid var(--color-surface-variant); margin-top:6px;">
+
+                                <div style="display: flex; gap: 16px; font-size: 0.82rem; flex-wrap: wrap;">
+                                    <div>Pilihan Anda: <b style="color: ${isCorrect ? 'var(--color-success)' : 'var(--color-error)'}; font-size:0.9rem;">${userAnsStr}</b></div>
+                                    <div>Kunci Jawaban: <b style="color: var(--color-primary); font-size:0.9rem;">${kunciStr}</b></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    // Render KaTeX for review texts and option contents
+                    data.details.forEach((det) => {
+                        renderMarkdownAndMath(`review-text-${det.soal_id}`);
+                        // Also render math inside audit option nodes
+                        const rows = document.querySelectorAll(`#review-text-${det.soal_id} ~ div .opt-content`);
+                        rows.forEach(r => renderMarkdownAndMath(r));
+                    });
+
+                } else {
+                    alert(data.message || "Gagal memuat detail raport.");
+                }
+            } catch(e) {
+                console.error(e);
+                alert("Terjadi kesalahan koneksi saat memuat raport!");
+            }
+        }
+
+        // Initialize App
+        checkAuth();
+    </script>
+</body>
+</html>
