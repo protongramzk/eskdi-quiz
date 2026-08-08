@@ -1,0 +1,12 @@
+[
+  {
+    "pertanyaan": "Berapakah hasil dari 12 x 12?",
+    "pilihan": {"A": "124", "B": "144", "C": "164", "D": "184"},
+    "kunci": "B"
+  },
+  {
+    "pertanyaan": "Akar kuadrat dari 81 adalah?",
+    "pilihan": {"A": "7", "B": "8", "C": "9", "D": "10"},
+    "kunci": "C"
+  }
+]
