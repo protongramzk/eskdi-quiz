@@ -1,0 +1,13 @@
+Bottle v0.14-dev server starting up (using WSGIRefServer())...
+Listening on http://0.0.0.0:5000/
+Hit Ctrl-C to quit.
+
+127.0.0.1 - - [08/Aug/2026 15:14:31] "GET / HTTP/1.1" 200 39640
+127.0.0.1 - - [08/Aug/2026 15:14:31] "GET /static/style.css HTTP/1.1" 200 8582
+127.0.0.1 - - [08/Aug/2026 15:14:33] "POST /api/login HTTP/1.1" 200 76
+127.0.0.1 - - [08/Aug/2026 15:14:33] "GET /api/user/dashboard-stats?username=user1 HTTP/1.1" 200 774
+127.0.0.1 - - [08/Aug/2026 15:14:36] "GET /api/soal-aktif HTTP/1.1" 200 1284
+127.0.0.1 - - [08/Aug/2026 15:14:39] "POST /api/submit-all HTTP/1.1" 200 77
+127.0.0.1 - - [08/Aug/2026 15:14:39] "GET /api/user/raport-detail/1 HTTP/1.1" 200 1789
+127.0.0.1 - - [08/Aug/2026 15:14:41] "GET /admin HTTP/1.1" 200 9168
+127.0.0.1 - - [08/Aug/2026 15:14:41] "GET /api/admin/rekap HTTP/1.1" 200 541

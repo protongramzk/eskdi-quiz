@@ -1,12 +1,62 @@
-[
-  {
-    "pertanyaan": "Berapakah hasil dari 12 x 12?",
-    "pilihan": {"A": "124", "B": "144", "C": "164", "D": "184"},
-    "kunci": "B"
-  },
-  {
-    "pertanyaan": "Akar kuadrat dari 81 adalah?",
-    "pilihan": {"A": "7", "B": "8", "C": "9", "D": "10"},
-    "kunci": "C"
-  }
-]
+{
+  "title": "Kuis Matematika & Logika Komputasi",
+  "description": "Uji pemahaman dasar matematika diskrit, aljabar, dan logika komputasi menggunakan Markdown dan ekspresi Matematika LaTeX.",
+  "questions": [
+    {
+      "id": "mat-001",
+      "type": "single",
+      "points": 10.0,
+      "question": "Berapakah nilai dari determinan matriks $2 \\times 2$ berikut?\n\n$$\\begin{pmatrix} 4 & 3 \\\\ 2 & 5 \\end{pmatrix}$$",
+      "image": null,
+      "options": {
+        "A": "14",
+        "B": "16",
+        "C": "18",
+        "D": "20"
+      },
+      "kunci": ["A"]
+    },
+    {
+      "id": "mat-002",
+      "type": "multiple",
+      "points": 15.0,
+      "question": "Manakah di antara persamaan-persamaan berikut yang merupakan persamaan kuadrat dengan akar-akar riil? *(Pilih semua yang benar)*",
+      "image": null,
+      "options": {
+        "A": "$x^2 - 5x + 6 = 0$",
+        "B": "$x^2 + 2x + 5 = 0$",
+        "C": "$x^2 - 4 = 0$",
+        "D": "$x^2 + 4 = 0$"
+      },
+      "kunci": ["A", "C"]
+    },
+    {
+      "id": "mat-003",
+      "type": "single",
+      "points": 10.0,
+      "question": "Jika fungsi $f(x) = 3x + 2$, berapakah nilai dari turunan pertama $f'(x)$?",
+      "image": null,
+      "options": {
+        "A": "2",
+        "B": "3",
+        "C": "3x",
+        "D": "0"
+      },
+      "kunci": ["B"]
+    },
+    {
+      "id": "mat-004",
+      "type": "multiple",
+      "points": 20.0,
+      "question": "Manakah di antara bilangan berikut yang merupakan **bilangan prima**? *(Pilih semua yang benar)*",
+      "image": null,
+      "options": {
+        "A": "2",
+        "B": "9",
+        "C": "17",
+        "D": "21"
+      },
+      "kunci": ["A", "C"]
+    }
+  ]
+}
